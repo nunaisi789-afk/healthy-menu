@@ -1,0 +1,55 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b9a66"/>
+      <stop offset="0.55" stop-color="#4f7a52"/>
+      <stop offset="1" stop-color="#2f5233"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.62">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d79a"/>
+      <stop offset="1" stop-color="#cf9f45"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ec"/>
+      <stop offset="1" stop-color="#e4dcc6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <!-- herb sprig -->
+  <g transform="translate(196 150)" fill="url(#gold)">
+    <path d="M0 96 C -6 60 2 24 34 0 C 30 40 22 72 0 96 Z" opacity="0.95"/>
+    <g transform="translate(10 44)">
+      <path d="M0 0 C 20 -10 40 -8 54 6 C 34 12 14 12 0 0 Z" transform="rotate(-18)"/>
+    </g>
+    <g transform="translate(6 18)">
+      <path d="M0 0 C 18 -9 36 -7 48 5 C 30 11 12 11 0 0 Z" transform="rotate(-26)"/>
+    </g>
+  </g>
+
+  <!-- chef's knife -->
+  <g transform="translate(-20 6) rotate(-16 256 268)">
+    <!-- handle -->
+    <rect x="300" y="244" width="122" height="46" rx="22" fill="url(#gold)"/>
+    <circle cx="398" cy="267" r="5" fill="#2f5233" opacity="0.45"/>
+    <!-- bolster -->
+    <rect x="286" y="240" width="22" height="54" rx="7" fill="#efe8d6"/>
+    <!-- blade -->
+    <path d="M150 288 L292 246 L292 302 L198 302 Q162 302 150 288 Z" fill="url(#steel)"/>
+    <!-- spine highlight -->
+    <path d="M160 285 L288 251" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <!-- chop marks -->
+  <g stroke="url(#gold)" stroke-width="15" stroke-linecap="round" transform="translate(-20 6) rotate(-16 256 268)">
+    <line x1="156" y1="344" x2="150" y2="372"/>
+    <line x1="190" y1="348" x2="184" y2="376"/>
+    <line x1="224" y1="344" x2="218" y2="372"/>
+  </g>
+</svg>
