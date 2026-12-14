@@ -52,6 +52,13 @@
     return null;
   }
   function slugify(s) { return (s || "recipe").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); }
+  // label for the "open the source" button, by where the recipe came from
+  function videoCta(v) {
+    const s = v && v.source;
+    const noun = s === "youtube" ? "short" : s === "instagram" ? "reel" : s === "tiktok" ? "video" : "page";
+    const verb = s === "link" ? "Open the" : "Watch the";
+    return (s === "link" ? "🔗 " : "▶ ") + verb + " " + noun + " ↗";
+  }
   function addUserRecipe(name, url, type) {
     const v = parseVideoUrl(url);
     if (!v) { window.alert("Please paste a valid Instagram, TikTok or YouTube link."); return false; }
@@ -277,7 +284,7 @@
 
       <div class="rc-video">
         ${r.video && r.video.url
-          ? `<a class="watch-btn" href="${r.video.url}" target="_blank" rel="noopener">▶ Watch the ${r.video.source === "youtube" ? "short" : r.video.source === "instagram" ? "reel" : "video"} ↗</a>`
+          ? `<a class="watch-btn" href="${r.video.url}" target="_blank" rel="noopener">${videoCta(r.video)}</a>`
           : `<span class="muted">No video yet for this recipe.</span>`}
       </div>
 
@@ -879,7 +886,7 @@
       <h4>Method</h4><ol>${steps}</ol>
       ${r.prepAhead && r.prepAhead.length ? `<h4>Prep ahead</h4><ul class="prep-list">${r.prepAhead.map((p) => `<li>${p}</li>`).join("")}</ul>` : ""}
       ${r.notes ? `<h4>Notes</h4><p class="muted">${r.notes}</p>` : ""}
-      ${r.video && r.video.url ? `<h4>Video</h4><a class="reel-link" href="${r.video.url}" target="_blank" rel="noopener">Watch on ${r.video.source === "youtube" ? "YouTube" : "Instagram"} ↗ ${r.video.creator || ""}</a>` : ""}`;
+      ${r.video && r.video.url ? `<h4>Source</h4><a class="reel-link" href="${r.video.url}" target="_blank" rel="noopener">${videoCta(r.video)} ${r.video.creator || ""}</a>` : ""}`;
     document.getElementById("modal").classList.remove("hidden");
   }
 
@@ -1003,5 +1010,35 @@
     if (e.target.dataset.searchq != null) { searchQuery = e.target.value; renderSearchResults(); }
   });
 
+  // ---- capture a recipe shared into the app via the URL (?add=LINK) ----------
+  // Lets a phone Share-sheet shortcut (or any link) drop a recipe straight in:
+  // opening  .../?add=<link>&name=<title>  saves it, then cleans the address bar.
+  function toast(msg) {
+    let el = document.getElementById("hm-toast");
+    if (!el) { el = document.createElement("div"); el.id = "hm-toast"; el.className = "hm-toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 4000);
+  }
+  function importFromUrlParam() {
+    let params; try { params = new URLSearchParams(location.search); } catch { return; }
+    const raw = params.get("add") || params.get("url") || params.get("link") || params.get("text");
+    if (!raw) return;
+    // share sheets sometimes send "Some title https://..." in one blob: split it
+    let link = raw.trim();
+    const m = link.match(/https?:\/\/\S+/);
+    if (m) link = m[0];
+    let name = params.get("name") || params.get("title") || "";
+    if (!name && raw !== link) name = raw.replace(link, "").replace(/[\-–|:]\s*$/, "").trim();
+    const type = params.get("type") || "main";
+    const before = userRecipes.length;
+    const ok = addUserRecipe(name, link, type);
+    try { history.replaceState({}, "", location.pathname + location.hash); } catch (e) {}
+    if (ok && userRecipes.length > before) {
+      activeView = "explore"; exploreFilter = "all"; renderAll();
+      toast("Saved to your recipes. Open it to add details.");
+    }
+  }
+
   renderAll();
+  importFromUrlParam();
 })();
